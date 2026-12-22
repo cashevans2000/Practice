@@ -1,0 +1,47 @@
+@import "@fontsource/bowlby-one/latin-400.css";
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+/* Junk Drawer look: flat loud color, thick ink lines, white die-cut sticker edges, googly eyes. No gradients, no soft shadows. */
+:root {
+  --ink: #1B1436; --paper: #FFFFFF; --tomato: #F04A2A; --mustard: #FFC02E; --mint: #5FD3A6; --sky: #5AB8F5; --pink: #FF7FB0; --cobalt: #3D4BE0; --night: #2A1E7A;
+  --bg: var(--cobalt); --fg: var(--paper);
+  --display: "Bowlby One", "Arial Black", Impact, sans-serif;
+  --body: "Bricolage Grotesque Variable", "Helvetica Neue", Arial, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-weight: 600; line-height: 1.25; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3, .display { font-family: var(--display); font-weight: 400; line-height: 1.08; }
+button, input, textarea { font: inherit; color: inherit; }
+.sticker { background: var(--paper); color: var(--ink); border: .22rem solid var(--ink); border-radius: .9rem; box-shadow: 0 0 0 .32rem var(--paper); }
+.av { display: inline-block; flex: none; line-height: 0; }
+.av svg { overflow: visible; }
+.face { display: inline-flex; flex-direction: column; align-items: center; text-align: center; }
+.face-name { margin: .25rem -.4rem 0; font-weight: 800; max-width: calc(100% + .8rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* One-line names that shrink to fit (ui.fitName). Two lines when they would get too small. */
+.fit-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fit-name.two-lines { white-space: normal; text-overflow: clip; word-break: break-word; overflow-wrap: break-word; line-height: 1.02; max-height: 2.1em; }
+.logo { font-family: var(--display); line-height: 1; text-align: center; }
+.game-art { background: var(--paper); color: var(--ink); border: .22rem solid var(--ink); border-radius: 1rem; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 4rem; }
+@keyframes pop { 0% { transform: scale(.4); opacity: 0; } 65% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-.9rem); } }
+.pop { animation: pop .38s cubic-bezier(.3,1.4,.5,1) both; }
+/* Label maker tape (ui.tape) */
+.tape { display: inline-block; max-width: 100%; padding: .12em .5em .16em; background: var(--ink); color: #fff; font-weight: 800; line-height: 1.2; vertical-align: top; }
+.tape-tomato { background: var(--tomato); }
+.tape-mustard { background: var(--mustard); color: var(--ink); }
+/* Paper crown (ui.crown), scraps and junk confetti (ui.confetti) */
+.crown { position: relative; line-height: 0; }
+.crown svg { display: block; overflow: visible; }
+.crown b { position: absolute; left: 0; right: 0; bottom: 14%; line-height: 1; text-align: center; font-family: var(--display); font-weight: 400; color: var(--ink); }
+.confetti { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 30; }
+.confetti-bit { position: absolute; top: -8rem; animation: junk-fall 3s cubic-bezier(.4,.2,.8,.7) both; }
+.confetti-spin { animation: junk-spin 1.4s linear infinite; }
+@keyframes junk-fall { from { transform: translateY(0); } to { transform: translateY(70rem); } }
+@keyframes junk-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+/* Less motion: things appear, nothing flies. Add .fades to an element that should still fade in softly. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  .fades { animation: fade .35s linear both !important; animation-duration: .35s !important; }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "junk-drawer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A party game pack. One TV, everyone plays on their phone.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node build.mjs && node server/index.js",
+    "dev": "node build.mjs && node server/index.js",
+    "build": "node build.mjs",
+    "test": "node test/bots.mjs all"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource/bowlby-one": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "qrcode-generator": "^2.0.4",
+    "ws": "^8.23.4"
+  }
+}

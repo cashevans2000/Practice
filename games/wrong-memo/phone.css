@@ -1,0 +1,20 @@
+body[data-game="wrong-memo"] { --bg: #5AB8F5; --fg: #1B1436; }
+.wm-page { margin-bottom: .9rem; padding: .6rem 1rem .9rem; background: var(--paper); border: .2rem solid var(--ink); border-radius: .25rem; }
+.wm-pagehead { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: .6rem; padding-bottom: .35rem; border-bottom: .16rem solid var(--ink); font-size: .95rem; }
+.wm-pagehead b { font-family: var(--display); font-weight: 400; font-size: 1.15rem; }
+.wm-pageq { font-size: 1.3rem; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; word-wrap: break-word; }
+.wm-number .entry-box { padding: .5rem 1rem; font-family: var(--display); font-weight: 400; font-size: 2.4rem; text-align: center; }
+.wm-number .entry-count { display: none; }
+.wm-talk { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.wm-talk h2 { font-size: 1.9rem; margin-bottom: .6rem; }
+.wm-talk p { margin-bottom: 1rem; font-size: 1.1rem; }
+.wm-talk .btn-main { min-height: 4.4rem; }
+.wm-ask { font-size: 1.5rem; margin-bottom: .6rem; }
+.wm-two { margin-bottom: .6rem; }
+.wm-lineup .btn { padding: .5rem .6rem; }
+.wm-lineup .btn small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: .85rem; line-height: 1.2; opacity: 1; }
+.wm-gain { font-family: var(--display); font-size: 3.4rem; }
+.waiting .wm-stamped { padding: .5rem 1.4rem .7rem; background: var(--paper); color: #D42A10; border: .35rem solid currentColor; border-radius: .6rem; font-size: 2.4rem; transform: rotate(-6deg); margin-bottom: 1.4rem; }
+.wm-shredder { width: 12rem; height: 10.8rem; }
+.wm-shred { animation: wm-shred 2.6s linear both; }
+@keyframes wm-shred { from { transform: translateY(-8px); } to { transform: translateY(66px); } }

@@ -1,0 +1,33 @@
+body[data-game="full-of-it"] { --bg: #FFC02E; --fg: #1B1436; }
+.g-full-of-it .btn-main { background: var(--tomato); color: var(--ink); }
+.fo-cookie { line-height: 0; margin: 0 auto; }
+.fo-cookie svg { overflow: visible; }
+.fo-seam, .fo-crumb { opacity: 0; }
+.fo-head { margin-bottom: .7rem; }
+.fo-head h2 { font-size: 1.4rem; }
+.fo-small { margin-top: .4rem; font-size: 1.08rem; font-weight: 700; line-height: 1.28; }
+.fo-blank { display: inline-block; width: 3.4em; height: .8em; margin: 0 .12em; border-bottom: .15em solid var(--tomato); }
+.fo-note { margin-bottom: .7rem; overflow-wrap: break-word; word-wrap: break-word; word-break: break-word; }
+.g-full-of-it .entry-box { border-radius: 0; padding: .9rem 2.8rem .9rem 1rem; }
+.g-full-of-it .entry-count { bottom: 1.05rem; }
+.fo-slips.two { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-gap: .5rem; }
+.fo-slipb { position: relative; display: flex; align-items: center; width: 100%; min-height: 3.5rem; margin: 0 0 .5rem; padding: .3rem .6rem .3rem 3rem; background: var(--paper); color: var(--ink); border: .18rem solid var(--ink); border-radius: 0; text-align: left; font-weight: 800; font-size: 1.12rem; line-height: 1.14; touch-action: manipulation; -webkit-appearance: none; appearance: none; }
+.fo-slipb b { position: absolute; left: 0; top: 0; bottom: 0; width: 2.4rem; display: flex; align-items: center; justify-content: center; border-right: .13rem dashed var(--ink); color: #B8321A; font-family: var(--display); font-weight: 400; font-size: 1.1rem; }
+.fo-slipb span { flex: 1; min-width: 0; overflow-wrap: break-word; word-wrap: break-word; word-break: break-word; }
+.fo-slipb small { display: block; font-weight: 700; font-size: .85rem; }
+.fo-slipb i { flex: none; width: 2rem; height: 2rem; margin-left: .4rem; line-height: 0; }
+.fo-slipb.off { background: transparent; border-style: dashed; }
+.fo-slipb.on { background: var(--mint); }
+.fo-slipb:active { transform: scale(.98); }
+.two .fo-slipb { margin: 0; min-height: 4.3rem; padding-left: 2.3rem; padding-right: .35rem; font-size: 1rem; }
+.two .fo-slipb b { width: 1.9rem; font-size: .95rem; }
+.two .fo-slipb.long { font-size: .84rem; }
+.two .fo-slipb i { width: 1.5rem; height: 1.5rem; margin-left: .2rem; }
+.fo-mine { max-width: 100%; padding: .9rem 1.2rem; background: var(--paper); border: .2rem solid var(--ink); font-weight: 800; font-size: 1.25rem; transform: rotate(-2deg); overflow-wrap: break-word; word-wrap: break-word; word-break: break-word; }
+.fo-watch { padding: 1rem 0 .8rem; text-align: center; }
+.fo-watch h2 { margin-top: .8rem; font-size: 1.7rem; }
+.fo-item { margin-bottom: .6rem; padding: .7rem 1rem; background: var(--paper); border: .18rem solid var(--ink); animation: pop .35s both; overflow-wrap: break-word; word-wrap: break-word; word-break: break-word; }
+.fo-item b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.45rem; line-height: 1.2; }
+.fo-item span { font-weight: 700; }
+.fo-item.good { background: var(--mint); }
+.fo-item.bad { background: var(--tomato); }
