@@ -1,0 +1,11 @@
+// Pictures of the lobby and phone menus: node test/couch.mjs [port]
+import { spawn } from 'node:child_process'; import { launch } from './browser.mjs'; import { mkdir } from 'node:fs/promises';
+const port = process.argv[2] || 4200, wait = (ms) => new Promise((r) => setTimeout(r, ms)); await mkdir('shots/couch', { recursive: true });
+const srv = spawn('node', ['server/index.js'], { env: { ...process.env, PORT: port } }); await wait(700); const b = await launch(); const errs = [];
+const tv = await b.newPage({ viewport: { width: 1280, height: 720 } }); tv.on('pageerror', (e) => errs.push('tv ' + e.message)); await tv.goto(`http://127.0.0.1:${port}/tv`); await tv.waitForFunction(() => window.__riot.room); await wait(600); await tv.screenshot({ path: 'shots/couch/0-empty.png' });
+const code = await tv.evaluate(() => window.__riot.room.code), P = [];
+for (const [i, n] of ['Cash', 'Uncle Dave', 'Brother', 'Cousin Long'].entries()) { const c = await b.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true }), p = await c.newPage(); p.on('pageerror', (e) => errs.push(n + ' ' + e.message)); await p.goto(`http://127.0.0.1:${port}/${code}`); await p.fill('#name', n); await p.tap('.looks button:nth-child(' + (i * 2 + 1) + ')'); if (!i) await p.screenshot({ path: 'shots/couch/1-join.png' }); await p.tap('#join'); await p.waitForSelector('.me'); P.push(p); }
+await wait(900); await P[0].screenshot({ path: 'shots/couch/2-vip.png' }); await P[1].screenshot({ path: 'shots/couch/3-other.png' });
+await P[1].tap('.targets button:nth-child(1)'); await P[2].tap('.targets button:nth-child(2)'); await P[3].tap('.me'); await wait(330); await tv.screenshot({ path: 'shots/couch/4-pillow.png' }); await wait(330); await tv.screenshot({ path: 'shots/couch/5-hit.png' });
+await P[1].reload(); await wait(900); console.log('refresh keeps seat:', await P[1].evaluate(() => window.__phone.me && window.__phone.me.name)); await tv.reload(); await wait(1200); console.log('tv refresh keeps room:', await tv.evaluate(() => window.__riot.room.code) === code, await tv.evaluate(() => window.__riot.everyone().length));
+await P[0].tap('text=Menu'); await wait(200); await P[0].screenshot({ path: 'shots/couch/6-menu.png' }); console.log('errors:', errs); await b.close(); srv.kill();

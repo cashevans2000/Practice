@@ -1,0 +1,1 @@
+export default { id: 'dead-weight', order: 2, title: 'Dead Weight', tagline: 'A balloon full of idiots. One of them is paid by the ground.', color: '#1F6E8C', ink: '#FFF0CF', min: 3, max: 8, howTo: ['Your phone gives you an order. Shout it.', 'Hear something that is on your phone? Do it, fast.', 'One of you may be paid to sink us. Find out who.'] };

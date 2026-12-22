@@ -1,0 +1,11 @@
+@import "@fontsource/bagel-fat-one/latin-400.css";
+@import "@fontsource-variable/onest/index.css";
+/* A 70s living room after bedtime: teal wall, rust carpet, mustard couch, lamp light. Flat color. No gradients on UI, no drop shadows, no outlines. */
+:root { --wall: #17433F; --wall2: #1E524C; --rust: #B4451F; --mustard: #E2A52B; --cream: #FFF1D6; --ink: #2A1410; --pink: #FF8FB1; --lime: #B9DB4B; --red: #E5383B; --display: "Bagel Fat One", "Arial Black", sans-serif; --body: "Onest Variable", "Helvetica Neue", Arial, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--wall); color: var(--cream); font-family: var(--body); font-weight: 600; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, .big { font-family: var(--display); font-weight: 400; line-height: 1; letter-spacing: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+svg { display: block; }
+.grem { flex: none; transform-origin: 50% 100%; }
+.hide { display: none !important; }
