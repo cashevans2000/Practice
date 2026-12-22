@@ -278,7 +278,7 @@ export default {
 
   finale(root, v, ctx) {
     ctx.music('tense'); ctx.sfx('powerdown');
-    ctx.ui.put(root, ctx.h('div.db-fin', ctx.h('h1.pop', 'Last Charge'), ctx.h('p', 'Yes or no, fast. Right moves you 1 step, right and quick moves you 2, wrong moves you back.'), ctx.h('p', 'Reach the outlet, get one more right, and you are plugged in. First one wins the game.')), lanes(ctx, v).el);
+    ctx.ui.put(root, ctx.h('div.db-fin', ctx.h('h1.pop', 'Last Charge'), ctx.h('p', 'Yes or no, fast. Right moves you 1 step, right and quick moves you 2, wrong moves you back.'), ctx.h('p', 'Reach the outlet, get one more right, and you win.')), lanes(ctx, v).el);
     ctx.say('Last charge. First one to plug in wins the game.');
   },
   race(root, v, ctx) {

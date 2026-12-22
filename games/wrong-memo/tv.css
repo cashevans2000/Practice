@@ -11,7 +11,7 @@ body[data-game="wrong-memo"] { --bg: #5AB8F5; --fg: #1B1436; }
 .wm-lines { padding: 1rem 0; border-bottom: .2rem solid var(--ink); font-size: 1.9rem; line-height: 1.4; }
 .wm-lines b { display: inline-block; width: 6rem; font-weight: 800; }
 .wm-body { height: 13.6rem; margin-top: 1.2rem; overflow: hidden; font-weight: 700; line-height: 1.22; }
-.wm-reply { position: absolute; left: 3rem; bottom: 1.5rem; padding: .4rem 1.2rem; background: var(--mustard); border: .22rem solid var(--ink); border-radius: .5rem; font-size: 2rem; font-weight: 800; }
+.wm-reply { position: absolute; left: 3rem; bottom: 1.5rem; padding: .4rem 1.2rem; background: var(--mustard); border: .22rem solid var(--ink); border-radius: .5rem; white-space: nowrap; font-size: 1.75rem; font-weight: 800; }
 .wm-copier { position: absolute; left: 60.5rem; top: 9rem; width: 32rem; height: 32rem; }
 .wm-pupil { animation: wm-look 5s infinite; }
 @keyframes wm-look { 0%, 40%, 100% { transform: none; } 45%, 65% { transform: translate(-13px, 6px); } 70%, 90% { transform: translate(4px, -12px); } }
@@ -104,3 +104,5 @@ body[data-game="wrong-memo"] { --bg: #5AB8F5; --fg: #1B1436; }
 .wm-void h1 { font-size: 5.6rem; margin-bottom: 2.4rem; }
 .wm-void p { margin-bottom: 1.6rem; font-size: 2.8rem; }
 .wm-was { padding: 1.4rem 2rem; background: #2A1E7A; color: #C8D4FF; border: .3rem solid var(--ink); border-radius: .4rem; }
+/* keep the letter text clear of the yellow reply strip */
+.wm-letter .wm-body { height: 11.4rem; max-height: 11.4rem; overflow: hidden; line-height: 1.18; }

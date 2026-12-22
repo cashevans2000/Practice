@@ -56,7 +56,7 @@ try {
   let n = 0, last = '', t0 = Date.now(), pend = [], acted = '';
   for (;;) {
     const s = await tv.evaluate(() => { const x = window.__jd.state; return { stage: x.room.stage, key: x.game && x.game.key, phase: x.game && x.game.phase }; });
-    if (s.stage === 'results' || s.stage === 'lobby') { await wait(1500); await shot(tv, '99-results-early-tv'); await wait(4000); await shot(tv, '99-results-tv'); await shot(phone, '99-results-phone'); if (s.stage === 'lobby') problems.add('game crashed back to the lobby'); break; }
+    if (s.stage === 'results' || s.stage === 'lobby') { await wait(1500); await shot(tv, '99-results-early-tv'); await wait(16000); await shot(tv, '99-results-tv'); await shot(phone, '99-results-phone'); if (s.stage === 'lobby') problems.add('game crashed back to the lobby'); break; }
     if (Date.now() - t0 > 7 * 60e3) { problems.add('gave up after 7 minutes'); break; }
     if (s.key !== last && s.key != null) { last = s.key; n++; seen[s.phase] = (seen[s.phase] || 0) + 1; const start = Date.now(); pend = seen[s.phase] <= Number(arg('repeat', 2)) ? AT.map((ms) => ({ at: start + ms, name: `${String(n).padStart(2, '0')}-${s.phase}-${ms}`, key: s.key })) : []; if (pend.length) pend.push({ at: start + 900, name: `${String(n).padStart(2, '0')}-${s.phase}`, key: s.key, phone: true }); }
     for (const p of pend.slice()) if (Date.now() >= p.at) {

@@ -142,7 +142,8 @@ body[data-game="dead-battery"] { --bg: #2A1E7A; --fg: #FFFFFF; --lilac: #C9A2FF;
 
 /* ---------- Last Charge ---------- */
 .db-fin h1 { font-size: 7rem; }
-.db-fin p { margin-top: .5rem; font-size: 2.2rem; }
+.db-fin p { margin-top: .4rem; font-size: 1.95rem; }
+.db-fin h1 { font-size: 6rem; }
 .db-lanes { position: absolute; left: 3rem; width: 90rem; bottom: 4rem; }
 .db-lane { position: absolute; left: 0; right: 0; display: flex; align-items: center; }
 .db-lname { width: 15.5rem; padding-right: 1.2rem; text-align: right; font-weight: 800; font-size: 1.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

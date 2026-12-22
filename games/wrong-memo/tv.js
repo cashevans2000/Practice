@@ -126,7 +126,7 @@ export default {
         body,
         ctx.h('p.wm-reply', `Reply ${HOW[v.kind]}. Hide your screen.`)),
       copier(ctx), ctx.h('div.wm-row', row.el));
-    ctx.ui.fit(body, 3.8, 2);
+    ctx.ui.fit(body, 2.1, 1.4);
     ctx.say(text);
     return (n) => row.set(n.doneIds);
   },

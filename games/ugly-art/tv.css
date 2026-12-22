@@ -74,7 +74,7 @@ body[data-game="ugly-art"] { --bg: #5FD3A6; --fg: #1B1436; }
 .ua-text { width: 100%; max-height: 100%; font-weight: 800; line-height: 1.12; overflow: hidden; overflow-wrap: break-word; word-wrap: break-word; }
 .ua-strip.r0 { transform: rotate(-.8deg); } .ua-strip.r1 { transform: rotate(.7deg); } .ua-strip.r2 { transform: rotate(-.3deg); } .ua-strip.r3 { transform: rotate(1deg); }
 .ua-side.is-guess { top: 3.2rem; }
-.ua-side.is-guess .ua-letters { font-size: 4.3rem; width: 37rem; white-space: nowrap; }
+.ua-side.is-guess .ua-letters { font-size: 3.7rem; width: 37rem; white-space: nowrap; }
 .ua-options { margin-top: 2.2rem; display: grid; grid-gap: .8rem; }
 .ua-options .ua-strip { height: 5.7rem; animation: ua-in .25s both; }
 .ua-options.two { grid-template-columns: 1fr 1fr; grid-gap: .7rem 1rem; }

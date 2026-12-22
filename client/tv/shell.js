@@ -239,7 +239,7 @@ const results = (root, { room }, ctx) => {
   }));
   const free = 42 - (T.flat ? 0 : T.rest.length * rowH) - (T.rest.length ? 1 : 0);
   const aH = Math.min(8.6, free / Math.max(1, awards.length));
-  const prizes = h('div.re-awards', awards.map((a) => { const p = P(a.id); return h('div.re-award', { style: { height: aH - 0.7 + 'rem' } }, avatar(p.avatar, { size: Math.min(6, aH - 2), mood: 'happy' }), h('div', { style: { fontSize: Math.min(1.75, aH * 0.25) + 'rem' } }, h('h3', a.title), h('p', h('b', p.name), a.note ? ' ' + a.note : ''))); }));
+  const prizes = h('div.re-awards', awards.map((a) => { const p = P(a.id); return h('div.re-award', { style: { height: aH - 0.7 + 'rem' } }, avatar(p.avatar, { size: Math.min(6, aH - 2), mood: 'happy' }), h('div', { style: { fontSize: Math.min(1.55, aH * 0.2) + 'rem' } }, h('h3', a.title), h('p', h('b', p.name), a.note ? ' ' + a.note : ''))); }));
   const side = h('div.re-side', T.flat ? null : rest, prizes);
   const idle = h('div.re-idle');
   const main = h('div.re-main', head, T.flat ? rest : stand);
@@ -268,7 +268,7 @@ const results = (root, { room }, ctx) => {
   const update = ({ room: now }) => {
     const vip = nameOf(now, now.vip);
     const m = ctx.metaOf(now.selected);
-    const text = !vip ? 'Join again to keep playing' : now.ready ? `${vip} can play again or pick another game` : `Need ${m.min} people to play again`;
+    const text = !vip ? 'Join again to keep playing' : now.ready ? `${vip} picks what is next` : `Need ${m.min} people to play again`;
     if (bye.textContent !== text) put(bye, text);
     if (idle.again) idle.again.disabled = !now.ready;
   };

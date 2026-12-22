@@ -202,3 +202,8 @@ body.keys button:focus { box-shadow: 0 0 0 .4rem var(--paper), 0 0 0 .75rem var(
 .shut-text { font-size: 2.4rem; font-weight: 700; max-width: 70rem; }
 .shut-btns { margin-top: 2rem; display: flex; }
 .tv-note { position: absolute; left: 50%; top: 3rem; width: 60rem; margin-left: -30rem; padding: 1.2rem 2rem; z-index: 60; background: var(--ink); color: #fff; font-size: 2.2rem; text-align: center; font-weight: 800; }
+
+/* awards: every line stays on its card */
+.re-award h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .94em; }
+.re-award p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-height: 2.4em; }
+body.tv[data-stage="results"] .hud-code { display: none; }
