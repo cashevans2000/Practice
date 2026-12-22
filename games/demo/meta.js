@@ -1,1 +1,1 @@
-export default { id: 'demo', order: 99, title: 'Tap Race', tagline: 'Tap faster than everyone.', color: '#7B4FD0', ink: '#FFF1D6', min: 1, max: 8, howTo: ['Tap your phone.', 'Tap it more.', 'First to 30 wins.'] };
+export default { id: 'demo', voice: 'demo', order: 99, title: 'Tap Race', tagline: 'Tap faster than everyone.', color: '#7B4FD0', ink: '#FFF1D6', min: 1, max: 8, howTo: ['Tap your phone.', 'Tap it more.', 'First to 30 wins.'] };

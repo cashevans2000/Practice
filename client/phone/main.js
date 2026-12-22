@@ -1,5 +1,6 @@
 import '../css/phone.css';
 import games from 'virtual:games';
+import drawer from 'virtual:junk';
 import { h, put, clear, press, fitLine, calm, clamp } from '../lib/dom.js';
 import { GREMLINS, gremlin, gremlinSvg, gremlinCanvas } from '../lib/gremlins.js';
 import { connect } from '../lib/net.js';
@@ -53,17 +54,28 @@ function render() {
   const inGame = !s.ids || s.ids.indexOf(me.id) >= 0;
   const key = s.stage + s.run + (inGame ? '' : 'x') + (s.stage === 'lobby' || s.stage === 'end' ? JSON.stringify([isVip(), people().map((p) => [p.id, p.name, p.look, p.on])]) : '');
   if (s.paused) { if (!pausedEl) { pausedEl = h('div.center', { id: 'lost' }, h('h2', 'Paused'), isVip() ? h('button.btn', { type: 'button', onclick: () => cmd({ do: 'pause' }) }, 'Keep playing') : h('p', 'Snack break.')); app.appendChild(pausedEl); } } else if (pausedEl) { app.removeChild(pausedEl); pausedEl = null; }
+  if (s.stage === 'junk') { if (sceneKey === key + s.junk) return; sceneKey = key + s.junk; return hop(s); }
   if (key === sceneKey) return; sceneKey = key;
   if (!inGame && s.stage !== 'end') { fresh('center').appendChild(h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center' } }, gremlin(look, 9, 'asleep'), h('h2', 'You are in the next one'), h('p', 'They already started. Heckle them.'))); return; }
   if (s.stage === 'lobby') lobby(); else if (s.stage === 'how') how(byId[s.game]); else if (s.stage === 'end') end(s); else if (s.stage === 'play') play(byId[s.game], s);
 }
+/** A Junk Drawer game is on: this phone moves to its page with the same name and gremlin, and comes back by itself afterwards. */
+function hop(s) {
+  const go = () => { session.set('hopped', s.run); jd.set('home', me.code); const old = jd.get('me') || {}; jd.set('me', { code: s.junk, name: me.name, avatar: 'g' + look, token: old.code === s.junk ? old.token : undefined }); location.href = '/junk/' + s.junk; };
+  const again = session.get('hopped') === s.run, m = drawer.filter((x) => x.id === s.game)[0] || {}, el = fresh('center'); document.body.style.background = m.color || '';
+  el.style.color = m.ink || '#fff'; el.appendChild(gremlin(look, 8, 'happy')); el.appendChild(h('h2', m.title || '')); el.appendChild(h('p', again ? 'They are still playing.' : 'Hopping over...'));
+  if (s.junk && !again) go(); else if (s.junk) el.appendChild(h('button.btn', { type: 'button', id: 'backin', onclick: go }, 'Get back in'));
+}
+const raw = (() => { try { return window.localStorage; } catch (e) { return null; } })(), jd = { get(k) { try { return JSON.parse(raw.getItem('jd_' + k)); } catch (e) { return null; } }, set(k, v) { try { raw.setItem('jd_' + k, JSON.stringify(v)); } catch (e) { /* they get to type their name */ } } };
 let pausedEl = null;
 function gameList() { const n = people().filter((p) => p.on).length; return games.map((g) => { const no = n < g.meta.min; return h('button.pick', { type: 'button', disabled: no, style: { background: g.meta.color, color: g.meta.ink || '#fff' }, 'data-game': g.meta.id, onclick: () => { audio.unlock(); cmd({ do: 'start', game: g.meta.id }); } }, h('b', g.meta.title), h('span', no ? 'Needs ' + g.meta.min + ' people' : g.meta.tagline)); }); }
+/** Six more games: write, draw, lie, trivia. These need real people. */
+function drawerList() { const n = room.players.filter((p) => p.on).length; return drawer.length ? [h('h2', { style: { marginTop: '22px' } }, 'From the junk drawer'), h('p', { style: { marginBottom: '10px' } }, 'Type, draw, lie, vote. ' + (n < 3 ? 'Needs 3 real people.' : 'About 12 minutes each.')), drawer.map((g) => h('button.pick', { type: 'button', disabled: n < g.min, style: { background: g.color, color: g.ink }, 'data-game': g.id, onclick: () => { audio.unlock(); cmd({ do: 'start', game: g.id }); } }, h('b', g.title), h('span', g.tagline)))] : null; }
 function lobby() {
   const el = fresh('scroll'), g = gremlin(look, 7), others = people().filter((p) => p.id !== me.id && p.on);
   const box = h('div.me', g, h('small', 'Tap to jump')); press(box, { down() { cmd({ do: 'jump' }); audio.sfx('boing'); buzz(12); g.mood('happy'); if (g.animate && !calm()) g.animate([{ transform: 'none' }, { transform: 'translateY(-34px) scale(.95,1.08)' }, { transform: 'scale(1.1,.88)' }, { transform: 'none' }], 420); timers.push(setTimeout(() => g.mood('normal'), 500)); } }); box.style.touchAction = 'manipulation';
   el.appendChild(h('div.lob', box, others.length ? h('p', 'Hit somebody with a pillow:') : null, h('div.targets', others.map((p) => h('button', { type: 'button', 'aria-label': 'Throw at ' + p.name, onclick: () => { cmd({ do: 'throw', at: p.id }); buzz(12); } }, gremlin(p.look, 2.9)))),
-    isVip() ? [h('h2', 'Pick a game'), gameList(), h('button.btn.plain', { type: 'button', onclick: () => cmd({ do: 'bot' }) }, 'Add a robot player'), (room.stage.bots || []).length ? h('button.btn.plain', { type: 'button', style: { marginTop: '8px' }, onclick: () => cmd({ do: 'nobots' }) }, 'Kick the robots out') : null]
+    isVip() ? [h('h2', 'Pick a game'), gameList(), drawerList(), h('button.btn.plain', { type: 'button', onclick: () => cmd({ do: 'bot' }) }, 'Add a robot player'), (room.stage.bots || []).length ? h('button.btn.plain', { type: 'button', style: { marginTop: '8px' }, onclick: () => cmd({ do: 'nobots' }) }, 'Kick the robots out') : null]
       : h('p', ((people().filter((p) => p.id === room.vip)[0] || {}).name || 'Someone') + ' picks the game.')));
 }
 function how(g) {
@@ -75,7 +87,7 @@ function how(g) {
 function end(s) {
   const el = fresh('scroll'), r = (s.end && s.end.rows || []).filter((x) => x.id === me.id)[0], g = byId[s.game];
   el.appendChild(h('div.lob', h('div.me', gremlin(look, 7, r && r.rank === 1 ? 'happy' : 'sad')), r ? h('h2', r.rank === 1 ? 'You won' : ['', '', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'][r.rank] + ' place') : null, r && r.note ? h('p', { style: { marginBottom: '16px' } }, r.note) : null,
-    isVip() ? [h('button.btn', { type: 'button', style: { marginBottom: '18px' }, onclick: () => { audio.unlock(); cmd({ do: 'again' }); } }, 'Play ' + g.meta.title + ' again'), gameList(), h('button.btn.plain', { type: 'button', onclick: () => cmd({ do: 'couch' }) }, 'Back to the couch')] : null));
+    isVip() ? [h('button.btn', { type: 'button', style: { marginBottom: '18px' }, onclick: () => { audio.unlock(); cmd({ do: 'again' }); } }, 'Play ' + g.meta.title + ' again'), gameList(), drawerList(), h('button.btn.plain', { type: 'button', onclick: () => cmd({ do: 'couch' }) }, 'Back to the couch')] : null));
 }
 function play(g, s) {
   const el = fresh(''), run = s.run;

@@ -1,0 +1,81 @@
+body[data-game="full-of-it"] { --bg: #FFC02E; --fg: #1B1436; }
+.g-full-of-it { text-align: center; }
+.fo-top { position: absolute; left: 3rem; top: 2.5rem; font-weight: 800; font-size: 1.8rem; line-height: 2.4rem; }
+.fo-mult { margin-left: 1.4rem; padding: .3rem .9rem .35rem; background: var(--ink); color: var(--mustard); }
+.fo-blank { display: inline-block; width: 3.4em; height: .82em; margin: 0 .12em; border-bottom: .13em solid var(--tomato); vertical-align: baseline; }
+.fo-fill { padding: 0 .22em; background: var(--paper); }
+.fo-row { position: absolute; left: 3rem; right: 3rem; bottom: 1.5rem; }
+.fo-lucky { position: absolute; left: 0; right: 0; bottom: .9rem; font-size: 1.4rem; font-weight: 700; color: #B8321A; white-space: pre; }
+
+/* cookie */
+.fo-cookie { line-height: 0; }
+.fo-cookie svg { overflow: visible; }
+.fo-seam, .fo-crumb { opacity: 0; }
+.fo-half { transform-origin: 200px 130px; transition: transform .55s cubic-bezier(.15,.9,.3,1.12); }
+.is-cracked .fo-seam { opacity: 1; }
+.is-cracked .fo-half0 { transform: translate(-5px,0) rotate(-2.5deg); }
+.is-cracked .fo-half1 { transform: translate(5px,0) rotate(2.5deg); }
+.is-open .fo-half0 { transform: translate(-172px,14px) rotate(-24deg); }
+.is-open .fo-half1 { transform: translate(172px,14px) rotate(24deg); }
+.is-open .fo-crumb { animation: fo-crumb .95s cubic-bezier(.1,.7,.4,1) both; transform-origin: 200px 104px; }
+@keyframes fo-crumb { 0% { transform: none; opacity: 1; } 55% { opacity: 1; } 100% { transform: translate(var(--x), calc(var(--y) + 90px)) rotate(var(--r)); opacity: 0; } }
+
+/* round card */
+.fo-round { position: absolute; left: 3rem; right: 3rem; top: 4rem; }
+.fo-round h1 { font-size: 8.6rem; margin-top: 1.4rem; }
+.fo-round p { margin-top: 1rem; font-size: 3rem; font-weight: 700; }
+.fo-cookies { display: flex; align-items: flex-end; justify-content: center; height: 27rem; }
+.fo-drop { margin: 0 .8rem; animation: fo-drop .6s cubic-bezier(.3,0,.5,1) both; }
+@keyframes fo-drop { 0% { transform: translateY(-34rem) rotate(-30deg); } 55% { transform: translateY(0) rotate(4deg) scale(1.08,.88); } 75% { transform: translateY(-2.4rem) rotate(-3deg); } 100% { transform: none; } }
+
+/* lie */
+.fo-paper { position: absolute; left: 3rem; top: 7.6rem; width: 80rem; height: 21.5rem; padding: 1.6rem 3.4rem 0; background: var(--paper); border: .35rem solid var(--ink); transform: rotate(-1deg); animation: fo-slide .55s cubic-bezier(.2,1,.3,1) both; }
+@keyframes fo-slide { from { transform: translateX(60rem) rotate(-1deg) scaleX(.3); } to { transform: rotate(-1deg); } }
+.fo-bigq { height: 16.4rem; display: flex; align-items: center; justify-content: center; text-align: left; line-height: 1.16; }
+.fo-peek { position: absolute; right: 2.2rem; top: 24.2rem; transform: rotate(9deg); }
+.fo-ask { position: absolute; left: 4rem; top: 31.6rem; width: 56rem; text-align: left; }
+.fo-ask h2 { font-size: 4rem; }
+.fo-ask p { margin-top: .7rem; font-size: 2.3rem; font-weight: 700; }
+
+/* pick */
+.fo-q { position: absolute; left: 3rem; top: 5.4rem; width: 80rem; height: 8.8rem; display: flex; align-items: center; text-align: left; line-height: 1.16; }
+.fo-grid { position: absolute; left: 3rem; right: 3rem; top: 15rem; display: flex; flex-wrap: wrap; justify-content: space-between; }
+.fo-opt { position: relative; width: 44.4rem; margin-bottom: .8rem; padding: 0 1.4rem 0 6rem; display: flex; align-items: center; background: var(--paper); border: .28rem solid var(--ink); text-align: left; animation: fo-deal .4s cubic-bezier(.2,1,.4,1) both; }
+@keyframes fo-deal { from { transform: translateY(8rem) rotate(6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.fo-opt b { position: absolute; left: 0; top: 0; bottom: 0; width: 4.8rem; display: flex; align-items: center; justify-content: center; border-right: .2rem dashed var(--ink); color: #B8321A; font-family: var(--display); font-weight: 400; font-size: 2.1rem; }
+.fo-opt-t { width: 36.4rem; display: flex; align-items: center; font-weight: 800; line-height: 1.08; }
+.fo-opt-t span, .fo-slip-t span, .fo-q > span, .fo-bigq > span { min-width: 0; max-width: 100%; }
+.fo-hint { position: absolute; left: 3rem; right: 3rem; top: 13.2rem; display: none; }
+
+/* reveal */
+.fo-mat { position: absolute; left: 3rem; top: 14.8rem; width: 90rem; height: 31.6rem; line-height: 0; }
+.fo-stage { position: absolute; left: 3rem; top: 14.8rem; width: 90rem; height: 31.6rem; }
+.fo-slip { position: absolute; left: 11rem; top: 2.4rem; width: 68rem; height: 14.6rem; background: var(--paper); border: .35rem solid var(--ink); transform: rotate(-1.2deg); transition: transform .17s ease-in; animation: fo-in .45s cubic-bezier(.2,1.1,.4,1) both; }
+.fo-slip.tilt { transform: rotate(1.2deg); }
+@keyframes fo-in { from { transform: translateX(80rem) rotate(12deg); } }
+.fo-slip.is-edge { transform: rotate(-1.2deg) scaleY(0); }
+.fo-slip-t { height: 11.2rem; margin: .6rem 2.4rem 0; display: flex; align-items: center; justify-content: center; font-family: var(--display); line-height: 1.08; }
+.fo-was { display: flex; align-items: center; justify-content: center; height: 4.4rem; margin: .5rem 2rem 0; font-size: 2.1rem; font-weight: 800; white-space: nowrap; }
+.fo-was .tape { margin-right: 1.1rem; font-size: 2.3rem; transform: rotate(-4deg); }
+.fo-by { display: flex; align-items: center; justify-content: center; height: 8rem; padding: 0 2rem; }
+.fo-by-faces { flex: none; display: flex; }
+.fo-who { max-width: 38rem; height: 6.4rem; margin: 0 2rem 0 1.4rem; display: flex; align-items: center; text-align: left; font-family: var(--display); line-height: 1.05; }
+.fo-pts { flex: none; padding: .4rem 1.1rem .5rem; background: var(--mustard); border: .28rem solid var(--ink); font-family: var(--display); font-size: 2.8rem; line-height: 1.1; transform: rotate(2deg); }
+.fo-faces { position: absolute; left: 0; right: 0; top: 18.4rem; height: 9rem; display: flex; justify-content: center; font-size: 1.7rem; }
+.fo-fell { margin: 0 .3rem; animation: pop .38s cubic-bezier(.3,1.4,.5,1) both; }
+.fo-count { position: absolute; left: 0; right: 0; bottom: 1.2rem; font-size: 2.2rem; font-weight: 800; animation: fo-fade .3s both; }
+.fo-count b { font-family: var(--display); font-weight: 400; font-size: 2.6rem; }
+@keyframes fo-fade { from { opacity: 0; } to { opacity: 1; } }
+.fo-crowd { margin-left: 1.6rem; padding: .1rem .8rem .2rem; background: var(--ink); color: var(--paper); font-size: 1.7rem; }
+.fo-cook { position: absolute; left: 22rem; top: -1.4rem; }
+.fo-cook.is-shaking { animation: fo-shake .13s linear infinite; }
+@keyframes fo-shake { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: translateY(-.4rem) rotate(1.6deg); } }
+.fo-and { position: absolute; left: 0; right: 0; bottom: 1rem; font-family: var(--display); font-size: 2.6rem; }
+.fo-truth { position: absolute; left: 13rem; top: 3rem; width: 64rem; height: 13.2rem; background: var(--paper); border: .4rem solid var(--ink); animation: fo-unroll .5s cubic-bezier(.2,1.2,.4,1) both; }
+.fo-truth .fo-slip-t { height: 12rem; margin-top: 0; }
+@keyframes fo-unroll { from { transform: scale(.05,.5); } to { transform: none; } }
+.fo-none { align-self: center; font-family: var(--display); font-size: 3.6rem; }
+.fo-foot { position: absolute; left: 14rem; right: 14rem; top: 47rem; height: 5rem; display: flex; flex-direction: column; justify-content: center; }
+.fo-note { font-size: 2.3rem; font-weight: 800; animation: fo-fade .3s both; }
+.fo-unsold { max-height: 3.9rem; overflow: hidden; font-size: 1.5rem; animation: fo-fade .3s both; }
+.fo-unsold.big { max-height: 5rem; font-size: 1.9rem; }

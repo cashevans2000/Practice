@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { WebSocketServer } from 'ws';
+import * as junk from '../junk/server/index.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.resolve(ROOT, process.env.DIST || 'dist');
@@ -14,7 +15,7 @@ const PORT = Number(process.env.PORT || 3000);
 const MAX_ROOMS = 200, MAX_PLAYERS = 8, LOOKS = 8;
 
 // ---------- files ----------
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 const cache = new Map();
 async function file(name) {
   if (cache.has(name)) return cache.get(name);
@@ -27,6 +28,7 @@ async function file(name) {
   } catch { return null; }
 }
 const server = http.createServer(async (req, res) => {
+  if (/^\/junk(\/|$|\?)/.test(req.url)) return junk.handle(req, res);
   try {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p === '/healthz') { res.writeHead(200); return res.end('ok'); }
@@ -111,7 +113,8 @@ function joinHost(req) {
 }
 
 // ---------- sockets ----------
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 48 * 1024 });
+const wss = new WebSocketServer({ noServer: true, maxPayload: 48 * 1024 });
+server.on('upgrade', (req, sock, head) => { const p = req.url.split('?')[0], to = p === '/ws' ? wss : p === '/junk/ws' ? junk.wss : null; sock.on('error', () => {}); if (!to) return sock.destroy(); to.handleUpgrade(req, sock, head, (ws) => to.emit('connection', ws, req)); });
 const fails = new Map();
 wss.on('connection', (ws, req) => {
   ws.alive = true; ws.tokens = 120; ws.last = Date.now();

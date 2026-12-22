@@ -50,9 +50,9 @@ export default function start(ctx) {
   const heads = (ids, size, mood) => ids.filter((x, i) => ids.indexOf(x) === i).map((id) => ctx.gremlin(ctx.player(id).look, size, mood));
   /** The big line at the bottom. rank: a more important line is not pushed away by a small one. */
   let callRank = 0;
-  function shout(text, team, { rank = 1, stay = 2.4, win, lose, say } = {}) {
+  function shout(text, team, { rank = 1, stay = 2.4, win, lose, say, cue, names } = {}) {
     if (callT > 0 && rank < callRank) return; callRank = rank; callT = stay;
-    const t = h('b', text), row = h('div.cw-line', { style: { background: team == null ? (lose ? '#2B1B2E' : '#FFD02B') : TEAMS[team], color: team == null && !lose ? '#2A1410' : '#fff' } }, win ? heads(win, 5, 'happy') : null, t, lose ? heads(lose, 5, 'shock') : null); t.className = text.length > (win && lose ? 19 : win || lose ? 26 : 32) ? 'cw-long' : ''; ctx.put(call, row); pop(row, 'translateY(4rem) scale(.7)'); if (say !== false) ctx.say(text);
+    const t = h('b', text), row = h('div.cw-line', { style: { background: team == null ? (lose ? '#2B1B2E' : '#FFD02B') : TEAMS[team], color: team == null && !lose ? '#2A1410' : '#fff' } }, win ? heads(win, 5, 'happy') : null, t, lose ? heads(lose, 5, 'shock') : null); t.className = text.length > (win && lose ? 19 : win || lose ? 26 : 32) ? 'cw-long' : ''; ctx.put(call, row); pop(row, 'translateY(4rem) scale(.7)'); if (say !== false) ctx.cue(cue, text, { names });
   }
   function drawHud() {
     scoreEls = {}; const big = pairs.length < 3;
@@ -70,13 +70,13 @@ export default function start(ctx) {
     const cols = pairs.map((t, i) => h('div.cw-col', { style: { background: TEAMS[i] } }, h('div.cw-pair', (t.home[0] === t.home[1] ? [t.home[0]] : t.home).map((id, k) => h('div.cw-pal', ctx.gremlin(ctx.player(id).look, t.home[0] === t.home[1] ? size * 1.15 : size, k ? 'happy' : 'normal'), ctx.fitLine(h('div.cw-name', name(id))), h('div.cw-side', t.home[0] === t.home[1] ? 'Both wheels' : k ? 'Right wheel' : 'Left wheel')))), i ? h('div.cw-vs', 'vs') : null));
     const foot = h('div.cw-foot', h('h1', 'Round ' + (round + 1) + ': ' + R.name.charAt(0).toLowerCase() + R.name.slice(1)), h('p', R.rule)); ctx.put(over, h('div.cw-cols', cols), foot); over.className = 'cw-over' + (pairs.length > 2 ? ' cw-n' + pairs.length : '');
     cols.forEach((c, i) => { if (c.animate && !calm) c.animate([{ transform: `translateY(${i % 2 ? 60 : -60}rem)` }, { transform: 'none' }], { duration: 480 + i * 90, easing: 'cubic-bezier(.2,1.2,.4,1)' }); }); ctx.sfx('boing');
-    ctx.say(pairs.map((t) => both(t.home)).join(', versus ') + '. ' + R.name + '.');
+    ctx.cue('cw_r' + round, pairs.map((t) => both(t.home)).join(', versus ') + '. ' + R.name + '.');
     const twist = round === 2 && pairs.some((t) => t.home[0] !== t.home[1]); ctx.after(5600, twist ? coupon : ready);
   }
   function coupon() {
     phase = 'card'; const live = players.filter((p) => P[p.id].on); rat = ctx.pick(live.length ? live : players).id; pot = 0; players.forEach((p) => { P[p.id].card = p.id === rat ? 2 : 1; }); sync(); ctx.music('vote'); ctx.sfx('reveal');
     ctx.put(over, h('div.cw-secret', h('div.cw-ticket', h('b', 'Coupon'), h('span', '1 per roof')), h('div', h('h1', 'One of you has the coupon'), h('p', 'They get big points every time their own cart falls off.'), h('p', 'Think your partner is the rat? Hit the button. You get one try.'), h('p.cw-look', 'Look at your phone. Keep your face still.')))); pop(over.firstChild.firstChild, 'rotate(-40deg) scale(.2)', 500);
-    ctx.say('One of you has the secret coupon. They get points for falling off. Look at your phone, and keep your face still.'); ctx.after(9000, ready);
+    ctx.cue('cw_coupon', 'One of you has the secret coupon. They get points for falling off. Look at your phone, and keep your face still.'); ctx.after(9000, ready);
   }
   function ready() {
     phase = 'set'; sync(); drawHud(); ctx.clear(over); over.className = 'cw-over hide'; [hud, tags].forEach((e) => e.classList.remove('hide')); ctx.sfx('whoosh'); if (scene) scene.level(w, pairs);
@@ -84,7 +84,7 @@ export default function start(ctx) {
   }
   function endRound() {
     phase = 'rest'; sync(); ctx.music('none'); ctx.sfx('timeup'); const best = pairs.map((t, i) => ({ i, d: t.dumps || 0, f: w.carts[i].falls })).sort((a, b) => b.d - a.d || a.f - b.f)[0]; callT = 0;
-    ctx.after(900, () => { shout(best.d ? `${both(pairs[best.i].home)} dumped the most: ${best.d}` : 'Nobody dumped anybody. Embarrassing.', best.d ? best.i : null, { rank: 9, stay: 4, win: best.d ? pairs[best.i].home : null }); });
+    ctx.after(900, () => { shout(best.d ? `${both(pairs[best.i].home)} dumped the most: ${best.d}` : 'Nobody dumped anybody. Embarrassing.', best.d ? best.i : null, { cue: best.d ? 'cw_time' : 'cw_none', rank: 9, stay: 4, win: best.d ? pairs[best.i].home : null }); });
     ctx.after(5000, () => { callT = 0; ctx.clear(call); if (round < 2) next(); else if (rat) reveal(); else finish(); });
   }
 
@@ -92,22 +92,22 @@ export default function start(ctx) {
   function event(n, d) {
     if (scene) scene.on(n, d); snd.on(n, d); const c = d.c, home = c && pairs[c.i].home;
     if (n === 'wait') { const m = c.pids[0] === d.pid ? c.pids[1] : c.pids[0]; ctx.fx(m, { mate: 1 }); ctx.fx(d.pid, { mine: 1 }); }
-    else if (n === 'rocket') { home.forEach((id) => { P[id].rockets++; ctx.fx(id, { rocket: 1 }); }); }
+    else if (n === 'rocket') { home.forEach((id) => { P[id].rockets++; ctx.fx(id, { rocket: 1 }); }); if (callT <= 0) ctx.cue('cw_rocket', '', { quiet: true }); }
     else if (n === 'hop') { P[d.pid].hops++; home.forEach((id) => ctx.fx(id, { hop: 1 })); }
     else if (n === 'hit' && d.p > 7) { [d.a, d.b].forEach((q) => pairs[q.i].home.forEach((id) => ctx.fx(id, { hit: 1 }))); if (d.p > 11) slow = Math.max(slow, 0.1); }
     else if (n === 'fall' && phase === 'go') {
       home.forEach((id, i) => { if (i && home[0] === id) return; P[id].falls++; ctx.fx(id, { fall: 1 }); }); if (home.indexOf(rat) >= 0) pot = Math.min(MAXC, pot + 1);
       const us = both(home), pickLine = (a) => { let k = ctx.rand(a.length); if (k === last) k = (k + 1) % a.length; last = k; return a[k]; };
-      if (d.by != null && d.by !== c.i) { const t = pairs[d.by]; t.dumps = (t.dumps || 0) + 1; t.home.forEach((id, i) => { if (i && t.home[0] === id) return; P[id].dumps++; give(id, DUMP); ctx.fx(id, { win: 1 }); }); shout(pickLine(HIT)(both(t.home), us), d.by, { rank: 3, win: t.home, lose: home }); ctx.sfx('point'); }
-      else { home.forEach((id, i) => { if (i && home[0] === id) return; P[id].self++; give(id, SELF); if (d.why === 'goose') P[id].goose++; }); shout(WHY[d.why] ? WHY[d.why](us) : pickLine(ALONE)(us), null, { rank: 2, lose: home }); }
+      if (d.by != null && d.by !== c.i) { const t = pairs[d.by]; t.dumps = (t.dumps || 0) + 1; t.home.forEach((id, i) => { if (i && t.home[0] === id) return; P[id].dumps++; give(id, DUMP); ctx.fx(id, { win: 1 }); }); shout(pickLine(HIT)(both(t.home), us), d.by, { cue: ['cw_hit', 'cw_fall'], names: home.map(name), rank: 3, win: t.home, lose: home }); ctx.sfx('point'); }
+      else { home.forEach((id, i) => { if (i && home[0] === id) return; P[id].self++; give(id, SELF); if (d.why === 'goose') P[id].goose++; }); shout(WHY[d.why] ? WHY[d.why](us) : pickLine(ALONE)(us), null, { cue: { chicken: 'cw_chicken', goose: 'cw_goosefall', roof: 'cw_roof' }[d.why] || ['cw_self', 'cw_fall'], names: home.map(name), rank: 2, lose: home }); }
       if (slowWait <= 0) { slow = 0.95; slowWait = N > 4 ? 7 : 4; }
     }
-    else if (n === 'goosewarn') shout(`A goose is looking at ${both(home)}`, null, { rank: 3, stay: 1.6 });
-    else if (n === 'goose') { shout('Goose at the wheel! Levers are backwards', c.i, { rank: 5, stay: 3.4, lose: home }); home.forEach((id) => ctx.fx(id, { goose: 1 })); }
+    else if (n === 'goosewarn') shout(`A goose is looking at ${both(home)}`, null, { cue: 'cw_goosewarn', rank: 3, stay: 1.6 });
+    else if (n === 'goose') { shout('Goose at the wheel! Levers are backwards', c.i, { cue: 'cw_goose', rank: 5, stay: 3.4, lose: home }); home.forEach((id) => ctx.fx(id, { goose: 1 })); }
     else if (n === 'gooseoff') { if (callRank === 5) callT = 0.2; }
-    else if (n === 'henwarn') shout('Chicken!', null, { rank: 2, stay: 1.5 });
+    else if (n === 'henwarn') shout('Chicken!', null, { cue: 'cw_hen', rank: 2, stay: 1.5 });
     else if (n === 'flat') { shout(`${both(home)} got flattened`, null, { rank: 2, stay: 1.8, lose: home, say: false }); home.forEach((id) => ctx.fx(id, { hit: 1 })); }
-    else if (n === 'mean') shout(ROUNDS[round].mean, null, { rank: 4, stay: 2.6 });
+    else if (n === 'mean') shout(ROUNDS[round].mean, null, { cue: 'cw_mean' + round, rank: 4, stay: 2.6 });
     else if (n === 'time') endRound();
     if (['rocket', 'hop', 'ready', 'fall', 'back', 'land', 'goose', 'gooseoff'].indexOf(n) >= 0) sync();
   }
@@ -115,20 +115,20 @@ export default function start(ctx) {
   // ---------- who was the rat ----------
   function reveal() {
     phase = 'reveal'; sync(); hud.classList.add('hide'); tags.classList.add('hide'); clock.classList.add('hide'); over.className = 'cw-over'; ctx.music('none');
-    const faces = players.map((p) => { const g = ctx.gremlin(p.look, N > 5 ? 9 : 14, 'normal'); return h('div.cw-sus', g, ctx.fitLine(h('div.cw-name', p.name))); }), title = h('h1', 'Who had the coupon?'), sub = h('p', ''); ctx.put(over, h('div.cw-trial', title, h('div.cw-row', faces), sub)); ctx.say('Who had the coupon?');
+    const faces = players.map((p) => { const g = ctx.gremlin(p.look, N > 5 ? 9 : 14, 'normal'); return h('div.cw-sus', g, ctx.fitLine(h('div.cw-name', p.name))); }), title = h('h1', 'Who had the coupon?'), sub = h('p', ''); ctx.put(over, h('div.cw-trial', title, h('div.cw-row', faces), sub)); ctx.cue('cw_who', 'Who had the coupon?');
     let i = ctx.rand(N), k = 0; const goal = players.map((p) => p.id).indexOf(rat), steps = 14 + ((goal - i - 14) % N + N) % N; ctx.after(1500, () => { ctx.sfx('drumroll'); hop(); });
     const mood = (j, m) => faces[j].firstChild.mood(m);
     function hop() { faces.forEach((f, j) => { f.classList.toggle('on', j === i); mood(j, j === i ? 'shock' : 'normal'); }); ctx.sfx('tick'); if (k++ >= steps) return ctx.after(700, show); i = (i + 1) % N; ctx.after(70 + Math.pow(k / steps, 3) * 330, hop); }
     function show() {
       const q = P[rat], mate = mateOf(rat), caught = mate && P[mate].called, gain = pot * (mate ? COUPON : COUPON / 2), prize = Math.max(gain, COUPON);
-      faces.forEach((f, j) => { f.classList.toggle('on', j === goal); f.classList.toggle('off', j !== goal); mood(j, j === goal ? 'happy' : 'mad'); }); title.textContent = `${name(rat)} is the rat`; pop(title); ctx.sfx('reveal'); ctx.say(title.textContent + '!');
+      faces.forEach((f, j) => { f.classList.toggle('on', j === goal); f.classList.toggle('off', j !== goal); mood(j, j === goal ? 'happy' : 'mad'); }); title.textContent = `${name(rat)} is the rat`; pop(title); ctx.sfx('reveal'); ctx.cue('cw_rat', title.textContent + '!', { names: [name(rat)], always: true });
       sub.textContent = pot ? `Fell off ${pot === 1 ? 'once' : pot === MAXC ? 'at least ' + pot + ' times' : pot + ' times'} with the coupon. Worth ${gain} points.` : 'Had the coupon and never fell off once. Useless.';
       ctx.after(3400, () => {
         if (caught) { P[mate].score += prize; P[mate].note = `Caught ${name(rat)} with the coupon`; q.note = `Was the rat and ${name(mate)} knew it`; mood(goal, 'dead'); const m = players.map((p) => p.id).indexOf(mate); faces[m].className = 'cw-sus on'; mood(m, 'happy'); title.textContent = `${name(mate)} knew it`; sub.textContent = `${name(mate)} called it and takes ${prize} points.`; ctx.sfx('win'); }
         else { q.score += gain; if (pot) q.note = `Secret rat. Threw ${mate ? name(mate) : 'the cart'} off the roof on purpose`.slice(0, 59); title.textContent = pot ? `${name(rat)} keeps ${gain} points` : `${name(rat)} gets nothing`; sub.textContent = mate ? `${name(mate)} never said a word.` : 'Nobody was there to stop it.'; ctx.sfx(pot ? 'win' : 'powerdown'); }
-        pop(title); ctx.say(title.textContent + '. ' + sub.textContent);
+        pop(title); ctx.cue(caught ? 'cw_caught' : pot ? 'cw_away' : 'cw_useless', title.textContent + '. ' + sub.textContent);
         const wrong = players.filter((p) => P[p.id].called && !(caught && p.id === mate));
-        ctx.after(3800, () => { if (!wrong.length) return finish(); wrong.forEach((p) => { P[p.id].score -= COUPON; P[p.id].note = P[p.id].note || `Called ${name(mateOf(p.id))} a rat. ${name(mateOf(p.id))} was not a rat.`; }); faces.forEach((f, j) => { const bad = wrong.some((p) => p.id === players[j].id); f.className = 'cw-sus ' + (bad ? 'on' : 'off'); mood(j, bad ? 'sad' : 'normal'); }); title.textContent = 'Wrong rat'; sub.textContent = wrong.map((p) => p.name).join(' and ') + ` blamed an innocent partner. Minus ${COUPON}.`; pop(title); ctx.sfx('buzz'); ctx.say(sub.textContent); ctx.after(3600, finish); });
+        ctx.after(3800, () => { if (!wrong.length) return finish(); wrong.forEach((p) => { P[p.id].score -= COUPON; P[p.id].note = P[p.id].note || `Called ${name(mateOf(p.id))} a rat. ${name(mateOf(p.id))} was not a rat.`; }); faces.forEach((f, j) => { const bad = wrong.some((p) => p.id === players[j].id); f.className = 'cw-sus ' + (bad ? 'on' : 'off'); mood(j, bad ? 'sad' : 'normal'); }); title.textContent = 'Wrong rat'; sub.textContent = wrong.map((p) => p.name).join(' and ') + ` blamed an innocent partner. Minus ${COUPON}.`; pop(title); ctx.sfx('buzz'); ctx.cue('cw_wrong', sub.textContent); ctx.after(3600, finish); });
       });
     }
   }

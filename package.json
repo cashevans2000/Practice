@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Three party games for one TV and everybody's phones.",
+  "description": "Nine party games for one TV and everybody's phones.",
   "engines": {
     "node": ">=18"
   },
@@ -13,8 +13,10 @@
     "test": "node test/play.mjs all"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/onest": "^5.3.2",
     "@fontsource/bagel-fat-one": "^5.3.1",
+    "@fontsource/bowlby-one": "^5.3.1",
     "esbuild": "^0.28.2",
     "qrcode-generator": "^2.0.4",
     "three": "^0.188.0",

@@ -11,7 +11,7 @@ body.tv { cursor: default; background: #0D2725; }
 .room-bg, .room-bg svg { position: absolute; top: 0; left: 0; width: 96rem; height: 54rem; }
 .seat { position: absolute; left: 0; width: 13rem; bottom: 13.5rem; transform-origin: 50% 100%; text-align: center; }
 .seat .tag { position: absolute; left: -1rem; right: -1rem; bottom: -3.4rem; font-size: 1.9rem; font-weight: 800; color: var(--ink); height: 2.4rem; }
-.seat .wins { position: absolute; top: -2.4rem; left: 0; right: 0; font-family: var(--display); font-size: 1.7rem; color: var(--mustard); }
+.seat .wins { position: absolute; top: -2.6rem; left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: var(--display); font-size: 1.7rem; color: var(--ink); background: var(--cream); border-radius: 9rem; padding: .2rem 1rem; } .seat .wins:empty { display: none; }
 .pillow { position: absolute; left: 0; top: 0; width: 6rem; height: 6rem; z-index: 20; }
 .feather { position: absolute; left: 0; top: 0; width: 1.6rem; height: .7rem; border-radius: 50%; background: #fff; z-index: 21; }
 .l-title { position: absolute; left: 4rem; top: 3rem; width: 52rem; font-size: 7.6rem; line-height: .9; white-space: nowrap; color: var(--cream); }
@@ -35,3 +35,6 @@ body.tv { cursor: default; background: #0D2725; }
 .end .bar .nm { font-family: var(--display); font-size: 2.6rem; } .end .bar .sc { font-size: 2.1rem; font-weight: 800; margin-top: .3rem; } .end .bar .nt { font-size: 1.5rem; line-height: 1.22; margin-top: .6rem; }
 .end .foot { position: absolute; left: 0; right: 0; bottom: 2rem; text-align: center; font-size: 2rem; }
 .count { position: absolute; top: 0; left: 0; width: 96rem; height: 54rem; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 26rem; z-index: 50; pointer-events: none; color: var(--cream); }
+/* Junk Drawer games run in their own page on top */
+.drawer { position: absolute; top: 0; left: 0; width: 96rem; height: 54rem; border: 0; opacity: 0; transition: opacity .3s; } .drawer.on { opacity: 1; }
+.opening { position: absolute; top: 0; left: 0; width: 96rem; height: 54rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; } .opening h1 { font-size: 11rem; color: var(--mustard); } .opening p { font-size: 2.8rem; margin-top: 1.6rem; }

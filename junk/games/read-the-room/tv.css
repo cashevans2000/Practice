@@ -1,0 +1,37 @@
+/* Material: bottle caps, and the jar they end up in. */
+body[data-game="read-the-room"] { --bg: #FF7FB0; --fg: #1B1436; }
+.g-read-the-room { text-align: center; }
+.rr-top { height: 2.6rem; font-weight: 800; font-size: 1.8rem; text-align: left; }
+.rr-double { margin-left: 1.5rem; padding: .3rem 1rem; background: var(--ink); color: var(--mustard); }
+.rr-card { position: relative; width: 78rem; height: 25rem; margin: 4.6rem auto 1.6rem; padding: 2.4rem 5rem 2rem; display: flex; align-items: center; justify-content: center; background: var(--paper); border: .4rem solid var(--ink); }
+.rr-pin { position: absolute; left: 50%; top: -3rem; width: 6rem; height: 6rem; margin-left: -3rem; line-height: 0; }
+.rr-q { width: 100%; max-height: 20rem; overflow: hidden; }
+.rr-hint { font-size: 2.2rem; font-weight: 700; }
+.rr-row { position: absolute; left: 3rem; right: 3rem; bottom: 2.4rem; }
+.rr-small { height: 3.6rem; margin: .5rem auto 0; max-width: 78rem; font-weight: 800; line-height: 1.2; overflow: hidden; white-space: nowrap; }
+.rr-split { display: flex; align-items: flex-start; justify-content: center; margin-top: 1rem; }
+.rr-jar { width: 26rem; height: 40.7rem; line-height: 0; }
+.rr-cap { animation: rr-drop .45s cubic-bezier(.5,0,.9,.6) both; }
+@keyframes rr-drop { from { transform: translateY(-340px); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
+.rr-mid { width: 23rem; padding-top: 11rem; font-size: 2.6rem; font-weight: 800; }
+.rr-num { font-family: var(--display); font-size: 15rem; line-height: 1; }
+.rr-list { width: 36rem; }
+.rr-said { margin-bottom: .5rem; font-size: 1.8rem; font-weight: 800; }
+.rr-guess { display: flex; align-items: center; margin-bottom: .4rem; padding: 0 1rem; text-align: left; border: .25rem solid transparent; transition: opacity .2s; }
+.rr-gname { flex: 1; min-width: 0; margin: 0 1rem; font-weight: 800; }
+.rr-guess b { font-family: var(--display); font-weight: 400; font-size: 1.2em; width: 2.2em; text-align: center; }
+.rr-pts { width: 3.6em; text-align: right; font-weight: 800; opacity: 0; }
+.rr-list.show .rr-guess { opacity: .5; }
+.rr-list.show .hit { background: var(--paper); border-color: var(--ink); opacity: 1; }
+.rr-list.show .rr-pts { opacity: 1; }
+.rr-cols { display: flex; align-items: flex-end; justify-content: center; height: 36.5rem; }
+.rr-col { flex: none; transition: opacity .3s, transform .3s; }
+.rr-pile { display: flex; flex-direction: column; align-items: center; margin-bottom: .2rem; }
+.rr-n { font-family: var(--display); font-weight: 400; font-size: 3.2rem; line-height: 1.2; }
+.rr-flat { flex: none; line-height: 0; margin-bottom: -.25rem; animation: rr-land .28s cubic-bezier(.5,0,.8,.7) both; }
+@keyframes rr-land { from { transform: translateY(-26rem) rotate(-20deg); } to { transform: none; } }
+.rr-look { line-height: 0; }
+.rr-who { height: 2.6rem; font-size: 2rem; font-weight: 800; }
+.rr-col.lose { opacity: .45; }
+.rr-col.win { transform: scale(1.08); transform-origin: 50% 100%; }
+.rr-late { position: absolute; left: 3rem; right: 3rem; bottom: 2.6rem; font-family: var(--display); font-weight: 400; font-size: 2.6rem; }

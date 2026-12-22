@@ -7,6 +7,7 @@ import { SONGS } from './audio/songs.js';
 import { drawLoop } from './audio/loops.js';
 import { EFFECTS, DIP, FANFARE, renderEffect } from './audio/effects.js';
 import * as voice from './audio/voice.js';
+import * as hosts from './voices.js';
 
 const W = typeof window !== 'undefined' ? window : {};
 const Live = W.AudioContext || W.webkitAudioContext;
@@ -35,6 +36,7 @@ const running = () => !!ctx && (ctx.state === 'running' || ctx.state === undefin
 function check() {
   if (!running() || open) return;
   open = true;
+  if (!W.document || !W.document.body.classList.contains('phone')) hosts.load(ctx);
   apply();
   waiting.splice(0).forEach((fn) => { try { fn(); } catch (e) { /* theirs */ } });
 }
@@ -137,24 +139,36 @@ async function prepare() {
 }
 
 // ---------- narrator ----------
-/** Reads a line out loud on the TV. Returns a Promise that resolves when the line is over (or right away if muted). */
-export function say(text) {
-  if (!narrator || muted || !open) { voice.hush(); return Promise.resolve(); }
-  return voice.say(text);
+/** Says a line on the TV: a recorded host if there is one, else the browser's voice. Resolves when the line is over (or right away if muted). */
+export function say(text) { return cue(null, text); }
+let clip = null;
+const talkDip = (on) => { if (!ctx) return; const p = talkBus.gain, t = ctx.currentTime; p.cancelScheduledValues(t); glide(p, on ? 0.3 : 1, on ? 0.07 : 0.3, t + (on ? 0 : 0.1)); };
+function cut() { if (!clip) return; const c = clip; clip = null; try { c.g.gain.setTargetAtTime(0, ctx.currentTime, 0.02); c.s.stop(ctx.currentTime + 0.1); } catch (e) { /* over */ } talkDip(false); c.done(); }
+/** Like say, but first looks for a recorded clip by key or numbered group, for example cue('cw_hit', 'Cash dumped Milk'). quiet: say nothing when there is no clip.
+ *  names: whose line it is, so a clip like cw_win_dax can play. always: never the general one if there is a personal one. */
+export function cue(keys, text, { quiet, names, always } = {}) {
+  if (!narrator || muted || !open) { hush(); return Promise.resolve(); }
+  const c = running() && !paused ? hosts.find(keys, text, names && Object.assign(names.slice(), { always })) : null;
+  if (!c) { if (quiet || !text) return Promise.resolve(); cut(); return voice.say(text); }
+  voice.hush(); cut();
+  return new Promise((done) => {
+    const s = ctx.createBufferSource(), g = gain(out), me = clip = { s, g, done, key: c.key }; s.buffer = c.buffer; s.connect(g); g.gain.value = 1.15; talkDip(true);
+    s.onended = () => { g.disconnect(); if (clip === me) { clip = null; talkDip(false); } done(); }; s.start(0, c.at, c.len);
+  });
 }
-export function hush() { voice.hush(); }
+export function hush() { cut(); voice.hush(); }
 voice.onTalking((on) => { if (!ctx) return; talkBus.gain.cancelScheduledValues(ctx.currentTime); glide(talkBus.gain, on ? 0.3 : 1, on ? 0.07 : 0.3, ctx.currentTime + (on ? 0 : 0.2)); });
 
 // ---------- switches (called on every sync, so doing nothing twice is the point) ----------
-export function setMuted(m) { m = !!m; if (m === muted) return; muted = m; if (m) voice.hush(); if (ctx) glide(out.gain, m ? 0 : 1, 0.03); }
-export function setNarrator(on) { on = !!on; if (on === narrator) return; narrator = on; if (!on) voice.hush(); }
+export function setMuted(m) { m = !!m; if (m === muted) return; muted = m; if (m) hush(); if (ctx) glide(out.gain, m ? 0 : 1, 0.03); }
+export function setNarrator(on) { on = !!on; if (on === narrator) return; narrator = on; if (!on) hush(); }
 export function setPaused(p) {
-  p = !!p; if (p === paused) return; paused = p; voice.pauseVoice(p);
+  p = !!p; if (p === paused) return; paused = p; if (p) cut(); voice.pauseVoice(p);
   if (p && cur) resumeAt = { name: cur.name, at: offset() };
   apply();
 }
 /** For tests and debugging. */
-export function audioState() { return { running: running(), open, muted, narrator, paused, want, playing: cur && cur.name, at: cur ? offset() : 0, loops: Object.keys(loops), effects: Object.keys(fxReady).length, voicesOn, tickLevel }; }
+export function audioState() { return { running: running(), open, muted, narrator, paused, want, playing: cur && cur.name, at: cur ? offset() : 0, loops: Object.keys(loops), effects: Object.keys(fxReady).length, voicesOn, tickLevel, clip: clip && clip.key }; }
 
 // Some TVs and settings allow sound right away. Asking a silent <audio> tells us without console warnings.
 function probe() {

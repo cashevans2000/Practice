@@ -1,0 +1,185 @@
+body[data-game="dead-battery"] { --bg: #2A1E7A; --fg: #FFFFFF; --lilac: #C9A2FF; --deep: #1D1457; --cell: #4A3DB0; }
+.g-dead-battery { overflow: hidden; }
+/* the shelf all batteries stand on */
+.db-shelf { position: absolute; left: 0; right: 0; bottom: 0; height: 9rem; background: var(--deep); border-top: .35rem solid var(--ink); }
+.db-top { display: flex; align-items: center; height: 3.2rem; font-weight: 800; font-size: 2rem; }
+.db-tag { display: inline-block; margin-left: 1.4rem; padding: .25rem 1.1rem .35rem; background: var(--mustard); color: var(--ink); border: .22rem solid var(--ink); border-radius: .6rem; font-weight: 800; font-size: 1.7rem; }
+.db-tag.hot { background: var(--tomato); color: #fff; }
+
+/* ---------- batteries ---------- */
+.db-line { position: absolute; left: 3rem; right: 3rem; bottom: 3.1rem; display: flex; justify-content: center; align-items: flex-end; }
+.db-b { position: relative; width: 7.4rem; margin: 0 .75rem; text-align: center; transition: transform .3s cubic-bezier(.3,1.4,.5,1), opacity .3s; }
+.db-av { position: relative; z-index: 3; height: 4.3rem; margin-bottom: -.35rem; }
+.db-wisp { position: absolute; left: 50%; top: 3.2rem; width: 4rem; height: 2.4rem; margin-left: -2rem; display: none; }
+.db-cap { position: relative; z-index: 1; width: 2.6rem; height: .9rem; margin: 0 auto -.2rem; background: #fff; border: .25rem solid var(--ink); border-radius: .4rem .4rem 0 0; box-shadow: 0 0 0 .22rem #fff; }
+.db-body { position: relative; z-index: 2; height: 6rem; overflow: hidden; background: #fff; color: var(--ink); border: .3rem solid var(--ink); border-radius: .9rem; }
+.db-edge { position: absolute; left: -.24rem; right: -.24rem; bottom: -.24rem; height: 6.48rem; border-radius: 1.1rem; background: #fff; z-index: 1; }
+.db-shell { position: relative; }
+.db-fill { position: absolute; left: 0; right: 0; bottom: 0; top: 0; background: var(--mint); transform-origin: 50% 100%; transition: transform .9s cubic-bezier(.5,0,.3,1); }
+.db-b.mid .db-fill { background: var(--mustard); }
+.db-b.low .db-fill { background: var(--tomato); animation: db-flick 1.7s steps(1) infinite; }
+.db-b.dead .db-fill { background: var(--lilac); animation: none; }
+.db-b.dead .db-body { background: #A9A6C2; }
+.db-b.dead .db-wisp { display: block; }
+.db-b.dead .db-av { animation: db-float 2.6s ease-in-out infinite; transform: translateY(-.7rem); }
+.db-pct { position: absolute; left: 0; right: 0; top: 50%; margin-top: -1.25rem; font-family: var(--display); font-size: 2rem; line-height: 2.5rem; }
+.db-b.dead .db-pct { font-family: var(--body); font-weight: 800; font-size: 1.5rem; line-height: 1.5rem; }
+.db-name { position: relative; z-index: 2; margin: .5rem -.7rem 0; font-weight: 800; font-size: 1.5rem; line-height: 1.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.db-mark { position: absolute; z-index: 5; left: 50%; bottom: 2.7rem; width: 9rem; margin-left: -4.5rem; text-align: center; }
+.db-mark span { display: inline-block; padding: .1rem .7rem .2rem; background: #fff; color: var(--ink); border: .22rem solid var(--ink); border-radius: .6rem; font-weight: 800; font-size: 1.6rem; white-space: nowrap; }
+.db-mark.up span { background: var(--mint); } .db-mark.down span { background: var(--tomato); color: #fff; } .db-mark.ghost span { background: var(--lilac); }
+.db-b.is-in { transform: translateY(-.9rem); }
+.db-b.is-in .db-edge { background: var(--mustard); }
+.db-b.off { opacity: .4; }
+.db-b.shake .db-shell { animation: db-shake .5s linear; }
+.db-zap { position: absolute; z-index: 6; left: 50%; top: 2rem; width: 6rem; height: 6rem; margin-left: -3rem; animation: db-zap .55s both; }
+@keyframes db-flick { 0%, 72%, 80%, 88% { opacity: 1; } 68%, 76%, 84% { opacity: .25; } }
+@keyframes db-float { 0%, 100% { transform: translateY(-.5rem); } 50% { transform: translateY(-1.2rem); } }
+@keyframes db-shake { 0%, 100% { transform: translateX(0); } 15%, 55% { transform: translateX(-.6rem) rotate(-3deg); } 35%, 75% { transform: translateX(.6rem) rotate(3deg); } }
+@keyframes db-zap { 0% { transform: scale(.2) rotate(-30deg); opacity: 0; } 35% { transform: scale(1.25) rotate(8deg); opacity: 1; } 75% { transform: scale(1) rotate(0); opacity: 1; } 100% { transform: scale(.7); opacity: 0; } }
+.db-leech { position: absolute; left: 0; top: 0; width: 96rem; height: 54rem; z-index: 4; pointer-events: none; animation: pop .5s both; }
+
+/* ---------- category card ---------- */
+.db-cat { position: absolute; left: 0; right: 0; top: 9rem; text-align: center; }
+.db-cat p { font-size: 3rem; font-weight: 800; }
+.db-cat h1 { margin-top: 1rem; font-size: 10rem; }
+.db-cat .db-tag { margin: 2rem 0 0; font-size: 2.6rem; }
+
+/* ---------- question ---------- */
+.db-q { position: absolute; left: 3rem; top: 6.4rem; width: 81rem; height: 11.6rem; padding: 1rem 2.4rem; display: flex; align-items: center; background: #fff; color: var(--ink); border: .35rem solid var(--ink); border-radius: 1.2rem; box-shadow: 0 0 0 .3rem #fff; }
+.db-q h1 { width: 100%; max-height: 9.2rem; overflow: hidden; }
+.db-opts { position: absolute; left: 3rem; right: 3rem; top: 19.7rem; display: grid; grid-template-columns: 1fr 1fr; grid-gap: 1.5rem 1.6rem; }
+.db-opt { position: relative; display: flex; height: 6.9rem; transition: opacity .35s, transform .35s; }
+.db-letter { flex: none; width: 6.4rem; display: flex; align-items: center; justify-content: center; border: .32rem solid var(--ink); border-radius: 1rem 0 0 1rem; font-family: var(--display); font-size: 3.6rem; color: var(--ink); }
+.db-text { flex: 1; min-width: 0; display: flex; align-items: center; padding: 0 1.4rem; background: #fff; color: var(--ink); border: .32rem solid var(--ink); border-left: 0; border-radius: 0 1rem 1rem 0; }
+.db-text b { width: 100%; max-height: 5.6rem; overflow: hidden; font-weight: 800; line-height: 1.1; }
+.db-opt.wrong { opacity: .3; transform: scale(.96); }
+.db-opt.right .db-text { background: var(--mustard); }
+.db-opt.right { animation: db-right .6s cubic-bezier(.3,1.4,.5,1); z-index: 2; }
+@keyframes db-right { 0% { transform: scale(1); } 45% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.db-burst { position: absolute; z-index: 3; left: -1.6rem; top: -1.8rem; width: 5rem; height: 5rem; }
+.db-chips { position: absolute; z-index: 4; right: .6rem; bottom: -1.3rem; display: flex; }
+.db-chips .av { margin-left: -.5rem; }
+.db-share { position: absolute; z-index: 4; right: 1rem; top: -.9rem; padding: 0 .7rem .1rem; background: var(--sky); color: var(--ink); border: .2rem solid var(--ink); border-radius: .5rem; font-size: 1.4rem; font-weight: 800; }
+.phase-question .db-opt { animation: pop .35s both; }
+
+/* ---------- Short Circuit ---------- */
+.db-warm { position: absolute; left: 4rem; right: 4rem; top: 2.6rem; height: 33rem; display: flex; align-items: center; }
+.db-warm-txt { flex: 1; }
+.db-warm-txt h1 { font-size: 7.2rem; margin: 1rem 0 1.2rem; }
+.db-warm-txt p { font-size: 3rem; max-width: 56rem; }
+.db-warm-txt .db-small { margin-top: 1.4rem; font-size: 2.1rem; }
+.db-warm .db-tag { margin-left: 0; font-size: 2.4rem; }
+.db-poster { width: 27rem; height: 26rem; }
+.db-press { animation: db-press .4s infinite alternate; }
+@keyframes db-press { from { transform: translateY(0); } to { transform: translateY(12px); } }
+.db-mhead { height: 9rem; padding-right: 10rem; }
+.db-mhead h1 { font-size: 4rem; }
+.db-mhead p { margin-top: .3rem; font-size: 2.1rem; }
+.db-signal { position: absolute; right: 12.5rem; top: 1.6rem; width: 10rem; height: 10rem; }
+.db-show { position: absolute; right: 12rem; top: 2.8rem; display: flex; }
+.db-show i { display: block; width: 5rem; height: 5rem; margin-left: .7rem; padding: .3rem; border: .3rem solid var(--ink); border-radius: .8rem; opacity: .25; }
+.db-show i.lit { opacity: 1; transform: translateY(-.5rem) scale(1.12); }
+.db-stations { position: absolute; left: 2.5rem; right: 2.5rem; top: 12rem; bottom: 2.4rem; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; }
+.db-st { position: relative; width: 16.6rem; margin: 0 .65rem .7rem; text-align: center; }
+.db-st .db-edge { height: auto; top: -.24rem; }
+.db-st .db-body { height: 9.6rem; }
+.db-st .db-name { font-size: 1.7rem; line-height: 2.1rem; }
+.db-stations.big .db-st { width: 17rem; }
+.db-stations.big .db-body { height: 22rem; }
+.db-stations.few .db-st { width: 24rem; margin: 0 1.6rem; }
+.db-stations.big .db-av { height: 6.4rem; }
+.db-stations.big .db-name { font-size: 2rem; line-height: 2.5rem; }
+.db-st.ghost .db-edge { background: var(--lilac); }
+.db-st.done .db-edge { background: var(--mint); }
+.db-st.boom .db-edge { background: var(--tomato); }
+.db-w { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; }
+.db-w .db-fill { transition: transform .2s linear; }
+.db-big { position: relative; font-family: var(--display); font-size: 4rem; line-height: 1; }
+.big .db-big { font-size: 7rem; }
+.db-target { position: absolute; left: 0; right: 0; height: 0; border-top: .4rem dashed var(--tomato); }
+.db-note { position: absolute; left: .3rem; right: .3rem; bottom: .5rem; font-weight: 800; font-size: 1.5rem; line-height: 1.2; }
+.big .db-note { font-size: 2rem; bottom: 1rem; }
+.db-pips { display: flex; flex-wrap: wrap; justify-content: center; padding: 0 .4rem 1.2rem; }
+.db-pip { width: 2.5rem; height: 2.5rem; margin: .15rem; opacity: .2; }
+.db-pip.on { opacity: 1; animation: pop .3s both; }
+.big .db-pips { width: 14rem; padding-bottom: 3rem; }
+.big .db-pip { width: 4rem; height: 4rem; }
+.few .db-pips { width: 16rem; }
+.few .db-pip { width: 4.8rem; height: 4.8rem; }
+.db-wirebox { display: flex; justify-content: center; width: 100%; height: 100%; padding: 0 .8rem; }
+.db-wirebox i { display: block; flex: 1; height: 100%; }
+.db-wirebox svg { display: block; }
+.db-bets { position: absolute; z-index: 5; right: -.3rem; top: 1.2rem; display: flex; }
+.db-bets .av { margin-left: -.9rem; }
+.big .db-bets { top: 2.6rem; }
+.db-foot { position: absolute; right: 3rem; bottom: 1.5rem; font-size: 1.5rem; font-weight: 800; }
+
+/* ---------- results of a mini-game: the same batteries, much taller ---------- */
+.db-tall .db-body { height: 20rem; } .db-tall .db-edge { height: 20.48rem; }
+.db-tall .db-pct { font-size: 2.5rem; }
+.db-tall .db-mark { bottom: 27.8rem; } .db-tall .db-mark.low2 { bottom: 3.2rem; }
+.db-tall .db-av { margin-top: 0; }
+.db-tall .db-b { padding-top: 0; }
+.db-rhead { text-align: center; }
+.db-rhead h1 { font-size: 5.2rem; }
+.db-rhead p { margin-top: .6rem; font-size: 2.5rem; }
+
+/* ---------- lights out ---------- */
+.db-dark { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #0D0920; color: #fff; }
+.db-dark svg { position: absolute; left: 0; top: 0; }
+.db-dark h1 { position: absolute; left: 3rem; right: 3rem; top: 2.6rem; height: 7rem; text-align: center; }
+.db-dark .db-rules { position: absolute; left: 6rem; right: 6rem; bottom: 2.6rem; text-align: center; font-size: 2.3rem; font-weight: 700; }
+.db-body-row { position: absolute; left: 0; right: 0; top: 17rem; display: flex; justify-content: center; }
+.db-beam { animation: db-flick2 .9s steps(1) both; }
+@keyframes db-flick2 { 0% { opacity: 0; } 20% { opacity: 1; } 32% { opacity: 0; } 45% { opacity: 1; } 55% { opacity: 0; } 65%, 100% { opacity: 1; } }
+.db-corpse { width: 11rem; margin: 0 .6rem; color: var(--ink); text-align: center; animation: db-slump .7s 1s cubic-bezier(.5,0,.9,.6) both; }
+.db-corpse .db-name { font-size: 1.9rem; margin: .5rem 0 0; line-height: 2.3rem; }
+@keyframes db-slump { from { transform: translateY(-3rem) rotate(0); } to { transform: none; } }
+.db-alive { background: var(--mustard); color: var(--ink); }
+.db-dark.db-alive { background: var(--mustard); color: var(--ink); }
+.db-alive .db-corpse { animation: pop .5s both; }
+
+/* ---------- Last Charge ---------- */
+.db-fin h1 { font-size: 7rem; }
+.db-fin p { margin-top: .4rem; font-size: 1.95rem; }
+.db-fin h1 { font-size: 6rem; }
+.db-lanes { position: absolute; left: 3rem; width: 90rem; bottom: 4rem; }
+.db-lane { position: absolute; left: 0; right: 0; display: flex; align-items: center; }
+.db-lname { width: 15.5rem; padding-right: 1.2rem; text-align: right; font-weight: 800; font-size: 1.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.db-cable { position: relative; width: 66rem; height: 1.1rem; background: var(--cell); border: .22rem solid var(--ink); border-radius: .6rem; }
+.db-cable i { position: absolute; top: 0; bottom: 0; width: .22rem; background: var(--ink); }
+.db-cable u { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--mustard); border-radius: .4rem; transform-origin: 0 50%; transition: transform .7s cubic-bezier(.5,0,.2,1); }
+.db-lane.ghost u { background: var(--lilac); }
+.db-run { position: absolute; left: 15.5rem; top: 0; bottom: 0; display: flex; align-items: center; transition: transform .7s cubic-bezier(.5,0,.2,1); z-index: 3; }
+.db-run .av { transition: transform .2s; }
+.db-run.is-in .av { transform: translateY(-.35rem) scale(1.12); }
+.db-run.near .av { animation: db-wob .35s infinite alternate; }
+@keyframes db-wob { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+.db-delta { margin-left: .4rem; padding: 0 .6rem; background: var(--mint); color: var(--ink); border: .2rem solid var(--ink); border-radius: .5rem; font-weight: 800; font-size: 1.5rem; line-height: 1.8rem; white-space: nowrap; }
+.db-delta.bad { background: var(--tomato); color: #fff; }
+.db-strip { position: absolute; right: 0; top: -.6rem; bottom: -.6rem; width: 6.6rem; background: #D8D6E6; border: .32rem solid var(--ink); border-radius: 1rem; box-shadow: 0 0 0 .25rem #fff; }
+.db-sock { position: absolute; left: 50%; }
+.db-stmt { position: absolute; left: 3rem; top: 2.4rem; width: 81rem; height: 13rem; display: flex; align-items: center; }
+.db-stmt-q { width: 27rem; padding-right: 2rem; font-family: var(--display); }
+.db-stmt-q b { display: block; max-height: 11rem; overflow: hidden; font-weight: 400; line-height: 1.1; }
+.db-item { flex: 1; min-width: 0; height: 11.6rem; padding: 0 2rem; display: flex; align-items: center; justify-content: center; background: #fff; color: var(--ink); border: .35rem solid var(--ink); border-radius: 1.2rem; box-shadow: 0 0 0 .3rem #fff; text-align: center; }
+.db-item h1 { width: 100%; max-height: 10rem; overflow: hidden; }
+.db-item.yes { background: var(--mint); } .db-item.no { background: var(--tomato); color: #fff; }
+.db-verdict { position: absolute; z-index: 5; right: -9.5rem; top: 3.4rem; width: 9rem; height: 9rem; }
+.db-crowd { position: absolute; right: 3rem; bottom: 1.4rem; font-weight: 800; font-size: 1.6rem; }
+.db-win { position: absolute; left: 4rem; top: 3rem; width: 46rem; height: 48rem; text-align: center; }
+.db-win h1 { height: 11rem; display: flex; align-items: center; justify-content: center; }
+.db-win-bat { position: relative; width: 22rem; margin: 1rem auto 0; }
+.db-win-bat .db-body { height: 16.5rem; border-width: .45rem; } .db-win-bat .db-edge { height: 17rem; }
+.db-win-bat .db-cap { width: 7rem; height: 1.8rem; }
+.db-win-bat .db-av { height: 12.4rem; }
+.db-win-bat .db-pct { font-size: 5rem; line-height: 5rem; margin-top: -2.5rem; }
+.db-win-spark { position: absolute; width: 8rem; height: 8rem; animation: db-blink .7s steps(1) infinite; }
+@keyframes db-blink { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+.db-order { position: absolute; right: 4rem; top: 5rem; width: 38rem; }
+.db-order h2 { font-size: 2.8rem; margin-bottom: 1.4rem; }
+.db-orow { display: flex; align-items: center; height: 4.3rem; margin-bottom: .35rem; font-size: 2rem; font-weight: 800; animation: pop .35s both; }
+.db-orow b { width: 4rem; font-family: var(--display); font-weight: 400; font-size: 2.4rem; }
+.db-orow span { flex: 1; margin-left: 1.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.db-orow em { font-style: normal; font-family: var(--display); font-weight: 400; }

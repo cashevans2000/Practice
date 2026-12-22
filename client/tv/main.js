@@ -1,6 +1,7 @@
 import '../css/tv.css';
 import qrcode from 'qrcode-generator';
 import games from 'virtual:games';
+import drawer from 'virtual:junk';
 import { h, put, clear, press, fitLine, calm, clamp } from '../lib/dom.js';
 import { GREMLINS, gremlin, gremlinSvg, gremlinCanvas } from '../lib/gremlins.js';
 import { connect } from '../lib/net.js';
@@ -41,7 +42,7 @@ function clock() {
 // ---------- stages: lobby -> how -> play -> end ----------
 let run = Date.now() % 1e9, mode = 'lobby', view = null, root = null, clk = clock(), paused = false, pauseEl = null, ended = null;
 function publish() {
-  net.send({ t: 'stage', s: { stage: mode, run, game: live ? live.g.meta.id : null, ids: live ? live.ids : null, paused, bots: bots.map((b) => ({ id: b.id, name: b.name, look: b.look, on: true, bot: true })), narrator: narrate, end: mode === 'end' ? ended : null } });
+  net.send({ t: 'stage', s: { stage: mode, run, game: mode === 'junk' ? visit.game : live ? live.g.meta.id : null, junk: mode === 'junk' ? visit.code || '' : null, ids: live ? live.ids : null, paused, bots: bots.map((b) => ({ id: b.id, name: b.name, look: b.look, on: true, bot: true })), narrator: narrate, end: mode === 'end' ? ended : null } });
 }
 function go(next) {
   clk.stopped = true; clk = clock(); audio.hush();
@@ -49,8 +50,25 @@ function go(next) {
   if (root) stage.removeChild(root);
   root = layer(); mode = next; run++; setPaused(false, true); view = null;
 }
-function lobby() { live = null; ended = null; go('lobby'); publish(); view = couch(root, { h, clk, join: room, people: everyone, wins, sfx: audio.sfx, count: games.length }); audio.music('lobby'); hudUp(); }
+function lobby() { live = null; ended = null; box = visit = null; go('lobby'); publish(); view = couch(root, { h, clk, join: room, people: everyone, wins, sfx: audio.sfx, count: games.length + drawer.length }); audio.music('lobby'); hudUp(); }
+// ---------- the six Junk Drawer games: their own page inside this one ----------
+let box = null, visit = null;
+function openDrawer(m) {
+  const who = humans.filter((p) => p.on); if (who.length < m.min) return flash(m.title + ' needs ' + m.min + ' people with phones');
+  ended = null; live = null; go('junk'); audio.music('none'); visit = { game: m.id, names: who.map((p) => p.name) }; publish(); hudUp();
+  root.appendChild(h('div.opening', h('h1', m.title), h('p', 'Look at your phone. It is hopping over.')));
+  box = h('iframe.drawer', { src: '/junk/tv', allow: 'autoplay; fullscreen; screen-wake-lock', title: 'Junk Drawer' }); root.appendChild(box);
+  const mine = visit; clk.after(45000, () => { if (visit === mine && !mine.code) { lobby(); flash('The junk drawer is jammed. Try again.'); } });
+}
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !box || e.source !== box.contentWindow || !e.data || !e.data.junk || !visit) return; const d = e.data;
+  if (d.here) box.contentWindow.postMessage({ play: visit.game, names: visit.names, boss: (humans.filter((p) => p.id === vip)[0] || humans[0] || {}).name, narrator: narrate, couch: room.code }, location.origin);
+  else if (d.code) { visit.code = d.code; publish(); box.classList.add('on'); try { box.contentWindow.focus(); } catch (x) { /* fine */ } }
+  else if (d.won) d.won.forEach((n) => { const p = humans.filter((x) => x.name === n)[0]; if (p) wins[p.id] = (wins[p.id] || 0) + 1; });
+  else if (d.done) { lobby(); if (d.why) flash(d.why); }
+});
 function choose(id) {
+  const m = drawer.filter((x) => x.id === id)[0]; if (m) return openDrawer(m);
   const g = byId[id]; if (!g) return;
   const crew = everyone().filter((p) => p.on).slice(0, g.meta.max);
   if (crew.length < g.meta.min) return;
@@ -60,7 +78,7 @@ function choose(id) {
   const faces = {}, L = live;
   const row = h('div.ready', crew.map((p) => (faces[p.id] = gremlin(p.look, 6.4))), h('p', 'Tap "Got it" on your phone'));
   root.appendChild(h('div.how', h('h1', g.meta.title), h('p.tagline', g.meta.tagline), h('ol', g.meta.howTo.map((t) => h('li', t))), row));
-  audio.music('think'); audio.say(g.meta.title + '. ' + g.meta.howTo.join(' '));
+  audio.music('think'); audio.cue(g.meta.voice + '_how', g.meta.title + '. ' + g.meta.howTo.join(' '));
   view = { ready(pid) { if (!faces[pid] || L.ready[pid]) return; L.ready[pid] = 1; faces[pid].classList.add('on'); faces[pid].mood('happy'); audio.sfx('pop'); if (crew.every((p) => L.ready[p.id] || p.bot || !p.on)) clk.after(500, play); } };
   clk.after(30000, play); hudUp();
   if (crew.every((p) => p.bot)) clk.after(MANUAL ? 100 : 6000, play);
@@ -73,7 +91,7 @@ function play() {
   L.players = players; L.minds = minds;
   const ctx = {
     root, players, player: (id) => players.filter((p) => p.id === id)[0], h, put, clear, press, fitLine, calm, clamp, gremlin, gremlinSvg, gremlinCanvas, synth,
-    sfx: audio.sfx, music: audio.music, say: audio.say, hush: audio.hush, audioOut: audio.bus,
+    sfx: audio.sfx, music: audio.music, say: audio.say, cue: audio.cue, hush: audio.hush, audioOut: audio.bus,
     rand: (n) => Math.floor(Math.random() * n), pick: (a) => a[Math.floor(Math.random() * a.length)], shuffle: (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = b[i]; b[i] = b[j]; b[j] = t; } return b; },
     after: my.after, every: my.every, now: () => my.t,
     loop: (sim, draw) => { const l = { sim, draw }; my.loops.push(l); return () => { my.loops = my.loops.filter((x) => x !== l); }; },
@@ -105,10 +123,10 @@ function finish(rows, title) {
   const cols = rows.map((r) => { const p = known[r.id]; const face = gremlin(p.look, r.rank === 1 ? w : w * 0.78, r.rank === 1 ? 'happy' : r.rank === rank && n > 2 ? 'sad' : 'normal'); return h('div.col', face, h('div.bar', { style: { minHeight: 11.5 + 12 * Math.max(0, r.score) / big + 'rem' } }, fitLine(h('div.nm', p.name)), h('div.sc', r.score + ''), r.note ? h('div.nt', r.note) : null)); });
   root.appendChild(h('div.end', head, h('div.cols', cols), h('div.foot', ((humans.filter((p) => p.id === vip)[0] || {}).name || 'Somebody') + ' picks what is next')));
   const order = cols.slice().reverse(); order.forEach((c, i) => clk.after(500 + i * 650, () => { c.classList.add('in'); audio.sfx(i === order.length - 1 ? 'win' : 'boing'); }));
-  clk.after(500 + n * 650, () => { const names = top.map((r) => known[r.id].name); head.textContent = title || (names.length > 1 ? names.join(' and ') + ' tie' : names[0] + ' wins'); fitLine(head); audio.say(head.textContent + '!'); audio.music('results'); });
+  clk.after(500 + n * 650, () => { const names = top.map((r) => known[r.id].name); head.textContent = title || (names.length > 1 ? names.join(' and ') + ' tie' : names[0] + ' wins'); fitLine(head); audio.cue(names.length > 1 ? 'tie' : [g.meta.voice + '_win', 'win'], head.textContent + '!', { names: names.length > 1 ? null : names, always: true }); audio.music('results'); });
   hudUp();
 }
-function hudUp() { corner.classList.toggle('hide', mode === 'lobby' || mode === 'how' || !room); if (room) put(corner, 'Join', h('b', room.code)); }
+function hudUp() { corner.classList.toggle('hide', mode === 'lobby' || mode === 'how' || mode === 'junk' || !room); if (room) put(corner, 'Join', h('b', room.code)); }
 let noteT = 0; function flash(t, stay) { clearTimeout(noteT); note.textContent = t; note.classList.remove('hide'); if (!stay) noteT = setTimeout(() => note.classList.add('hide'), 4500); }
 function setPaused(on, quiet) { on = !!on && mode === 'play'; if (on === paused) return; paused = on; audio.setPaused(on); if (pauseEl) { stage.removeChild(pauseEl); pauseEl = null; } if (on) { pauseEl = h('div.pause', h('h1', 'Paused'), h('p', 'Somebody is getting snacks')); stage.appendChild(pauseEl); } if (!quiet) publish(); }
 let narrate = local.get('narrator') !== false; audio.setNarrator(narrate);
@@ -119,7 +137,7 @@ function command(id, c) {
   if (mode === 'lobby' && view && (c.do === 'jump' || c.do === 'throw')) return view.act(id, c);
   if (mode === 'how' && c.do === 'ready') return view.ready(id);
   if (id !== vip) return;
-  if (c.do === 'start' && mode !== 'play' && mode !== 'how') choose(String(c.game));
+  if (c.do === 'start' && mode !== 'play' && mode !== 'how' && mode !== 'junk') choose(String(c.game));
   else if (c.do === 'skip' && mode === 'how') play();
   else if (c.do === 'again' && mode === 'end') choose(live.g.meta.id);
   else if (c.do === 'couch') lobby();
@@ -158,7 +176,7 @@ let last = performance.now();
 function step(dt) { if (paused) return; for (let left = dt; left > 1e-6;) { const d = Math.min(1 / 60, left); clk.step(d); left -= d; } }
 function frame(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; step(dt * SPEED); if (!paused) clk.draw(dt * SPEED); requestAnimationFrame(frame); }
 if (!MANUAL) requestAnimationFrame(frame);
-window.__riot = { step(s, blind) { step(s); if (!blind) clk.draw(1 / 60); return { mode, t: clk.t }; }, get mode() { return mode; }, get live() { return live; }, get room() { return room; }, command, choose, everyone };
+window.__riot = { audio: audio.audioState, step(s, blind) { step(s); if (!blind) clk.draw(1 / 60); return { mode, t: clk.t }; }, get mode() { return mode; }, get live() { return live; }, get room() { return room; }, command, choose, everyone };
 const poke = () => audio.unlock(); ['pointerdown', 'keydown', 'touchstart', 'click'].forEach((n) => window.addEventListener(n, poke));
-window.addEventListener('keydown', (e) => { if (e.key === 'f' && document.documentElement.requestFullscreen) { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } if (e.key === ' ') setPaused(!paused); });
+window.addEventListener('keydown', (e) => { if (e.key === 'f' && document.documentElement.requestFullscreen) { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } if (e.key === ' ' && mode !== 'junk') setPaused(!paused); });
 if (navigator.wakeLock) { const lock = () => { if (!document.hidden) navigator.wakeLock.request('screen').catch(() => {}); }; lock(); document.addEventListener('visibilitychange', lock); }
